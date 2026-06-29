@@ -1,8 +1,16 @@
 // app/api/generate/route.ts
 import Anthropic from "@anthropic-ai/sdk";
 import { systemPromptFor } from "@/lib/prompts";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
+  // Geração exige sessão (a rota /api/ não é coberta pelo proxy, então se protege).
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    return Response.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
   let body: { module?: string; input?: Record<string, unknown> };
   try {
     body = await req.json();
