@@ -9,15 +9,26 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
--- Cada usuário lê o próprio perfil; admin lê todos.
+-- Função auxiliar para checar admin SEM recursão de RLS.
+-- security definer executa com os privilégios do dono (ignora RLS na leitura),
+-- evitando o erro 42P17 (infinite recursion) que ocorreria se a policy de
+-- profiles fizesse subquery na própria profiles.
+create or replace function public.is_admin(uid uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select coalesce((select p.is_admin from public.profiles p where p.id = uid), false);
+$$;
+
+-- Cada usuário lê o próprio perfil; admin lê todos (via função, sem recursão).
 create policy "leitura do próprio perfil ou admin"
   on public.profiles for select
   using (
     auth.uid() = id
-    or exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.is_admin = true
-    )
+    or public.is_admin(auth.uid())
   );
 
 -- Escrita (insert/update/delete) só pela service role (admin no servidor),

@@ -41,9 +41,12 @@ export async function proxy(req: NextRequest) {
   }
 
   if (path.startsWith("/admin")) {
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
       .from("profiles").select("id, is_admin").eq("id", user!.id).single();
-    const adminCheck = requireAdmin(sessionUser, profile ?? null);
+    // Fail-closed: erro ao ler o perfil nega o acesso ao admin.
+    const adminCheck = error
+      ? { ok: false as const, redirect: "/render" }
+      : requireAdmin(sessionUser, profile ?? null);
     if (!adminCheck.ok) {
       return NextResponse.redirect(new URL(adminCheck.redirect, req.url));
     }
