@@ -12,7 +12,7 @@ export const MODULES: ModuleDef[] = [
   { slug: "precificacao", nome: "Precificação por m²", tokens: 6, habilitado: true },
   { slug: "revisao", nome: "Revisão Técnica", tokens: 8, habilitado: true },
   { slug: "moodboard", nome: "Moodboard & Paleta", tokens: 7, habilitado: true },
-  { slug: "marketing", nome: "Marketing & Posts", tokens: 6, habilitado: false },
+  { slug: "marketing", nome: "Marketing & Posts", tokens: 6, habilitado: true },
 ];
 
 export const getModule = (slug: string) =>

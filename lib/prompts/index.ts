@@ -5,6 +5,7 @@ import { BRIEFING_PROMPT } from "./briefing";
 import { PRECIFICACAO_PROMPT } from "./precificacao";
 import { REVISAO_PROMPT } from "./revisao";
 import { MOODBOARD_PROMPT } from "./moodboard";
+import { MARKETING_PROMPT } from "./marketing";
 
 const MODULE_PROMPTS: Record<string, string> = {
   render: RENDER_PROMPT,
@@ -12,6 +13,7 @@ const MODULE_PROMPTS: Record<string, string> = {
   precificacao: PRECIFICACAO_PROMPT,
   revisao: REVISAO_PROMPT,
   moodboard: MOODBOARD_PROMPT,
+  marketing: MARKETING_PROMPT,
 };
 
 export function systemPromptFor(module: string): string | null {
