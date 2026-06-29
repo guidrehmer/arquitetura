@@ -33,8 +33,8 @@ export async function POST(req: Request) {
       ],
     });
     const text = msg.content
-      .filter((b: { type: string }) => b.type === "text")
-      .map((b: { text: string }) => b.text)
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
       .join("");
     return Response.json({ text });
   } catch {
