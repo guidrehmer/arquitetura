@@ -12,7 +12,9 @@ type AppState = {
 };
 
 export const useApp = create<AppState>((set) => ({
-  balance: credits.balance(),
+  // Estado inicial determinístico p/ evitar mismatch de hidratação SSR;
+  // o saldo real do localStorage é carregado via refreshBalance() no mount.
+  balance: INITIAL_TOKENS,
   refreshBalance: () => set({ balance: credits.balance() }),
   charge: (amount) => {
     const ok = credits.debit(amount);

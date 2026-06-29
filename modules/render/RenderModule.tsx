@@ -35,13 +35,17 @@ export function RenderModule() {
     setLoading(true);
     try {
       const text = await generate("render", input);
+      // Debita só em sucesso; se o saldo acabou durante a geração, não exibe.
+      if (!charge(CUSTO)) {
+        setError("Saldo de tokens insuficiente.");
+        return;
+      }
       const blocks = parseBlocks(text);
       setResult({
         prompt: blocks.PROMPT ?? text,
         variacoes: (blocks.VARIACOES ?? "")
           .split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean),
       });
-      charge(CUSTO); // debita só em sucesso
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado.");
     } finally {

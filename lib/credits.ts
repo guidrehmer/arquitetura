@@ -8,11 +8,13 @@ export type CreditStore = {
 export function createCredits(store: CreditStore, initial: number) {
   const read = (): number => {
     const raw = store.get();
-    if (raw === null) {
+    const parsed = raw === null ? NaN : Number(raw);
+    if (!Number.isFinite(parsed)) {
+      // Sem valor ou storage corrompido: (re)inicializa com o saldo padrão.
       store.set(String(initial));
       return initial;
     }
-    return Number(raw);
+    return parsed;
   };
 
   return {
