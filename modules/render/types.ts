@@ -8,10 +8,11 @@ export type RenderInput = {
   formato: "ChatGPT" | "Midjourney" | "Gemini" | "Stable Diffusion";
   detalhes: string;
   aspectRatio: AspectRatio;
+  ajustes?: string;
 };
 
 export type RenderResult = {
   prompt: string;
   variacoes: string[];
-  imagem?: string;     // data URL pronta para <img src>
+  imagem?: string;
 };
