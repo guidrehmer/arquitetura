@@ -14,13 +14,23 @@ export async function POST(req: Request) {
   const prompt: string = body.prompt ?? "";
   if (!prompt.trim()) return Response.json({ error: "Prompt ausente." }, { status: 400 });
 
+  // Limite de tamanho da referência também no servidor (o cliente é burlável).
+  // 5 MB binário ≈ 7M caracteres em base64.
+  if (typeof body.referenceImage === "string" && body.referenceImage.length > 7_000_000) {
+    return Response.json({ error: "Imagem de referência muito grande (máx. 5 MB)." }, { status: 400 });
+  }
+
   if (!process.env.GOOGLE_API_KEY) {
     return Response.json({ error: "Configuração ausente: GOOGLE_API_KEY." }, { status: 500 });
   }
 
+  // aspectRatio validado contra a união (cast cru seria mentira em runtime).
+  const ASPECTS: AspectRatio[] = ["16:9", "3:2", "9:16"];
+  const aspectRatio: AspectRatio = ASPECTS.includes(body.aspectRatio) ? body.aspectRatio : "16:9";
+
   const requestBody = buildGeminiRequest({
     prompt,
-    aspectRatio: (body.aspectRatio as AspectRatio) ?? "16:9",
+    aspectRatio,
     referenceImage: body.referenceImage,
     referenceMime: body.referenceMime,
   });

@@ -87,11 +87,12 @@ export function RenderModule() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error ?? "Falha ao gerar a imagem."); return; }
 
-      if (!charge(CUSTO)) { setError("Saldo de tokens insuficiente."); return; }
+      // A imagem já foi gerada (e paga na API): sempre exibe.
       setResult({
         prompt, variacoes,
         imagem: `data:${data.mimeType};base64,${data.image}`,
       });
+      charge(CUSTO); // débito best-effort do custo do render
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado.");
     } finally {
