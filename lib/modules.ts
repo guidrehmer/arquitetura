@@ -7,7 +7,7 @@ export type ModuleDef = {
 };
 
 export const MODULES: ModuleDef[] = [
-  { slug: "render", nome: "Render com IA", tokens: 5, habilitado: true },
+  { slug: "render", nome: "Render com IA", tokens: 15, habilitado: true },
   { slug: "briefing", nome: "Briefing Inteligente", tokens: 8, habilitado: true },
   { slug: "precificacao", nome: "Precificação por m²", tokens: 6, habilitado: true },
   { slug: "revisao", nome: "Revisão Técnica", tokens: 8, habilitado: true },
