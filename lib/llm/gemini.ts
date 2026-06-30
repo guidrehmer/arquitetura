@@ -42,3 +42,18 @@ export function parseGeminiResponse(json: unknown): ParseResult {
   }
   return { ok: false, error: "A geração não retornou imagem. Ajuste a descrição." };
 }
+
+export const PRESERVATION_PREAMBLE =
+  "Gere um render fotorrealista DESTE MESMO ambiente. Preserve fielmente o ângulo " +
+  "de câmera, o enquadramento, a geometria, o layout, as proporções, os materiais e " +
+  "cores existentes (por exemplo, paredes de tijolo branco pintado), os móveis e suas " +
+  "posições, e textos/letreiros visíveis. NÃO troque materiais, NÃO adicione nem " +
+  "remova elementos. Apenas eleve o realismo: qualidade de texturas, iluminação " +
+  "natural coerente, sombras suaves e acabamento fotográfico.";
+
+export function buildPreservationInstruction(ajustes?: string, detalhes?: string): string {
+  let out = PRESERVATION_PREAMBLE;
+  if (ajustes && ajustes.trim()) out += `\n\nAjustes solicitados: ${ajustes.trim()}.`;
+  if (detalhes && detalhes.trim()) out += `\n\nDetalhes: ${detalhes.trim()}.`;
+  return out;
+}

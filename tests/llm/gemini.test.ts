@@ -1,6 +1,7 @@
 // tests/llm/gemini.test.ts
 import { describe, it, expect } from "vitest";
 import { buildGeminiRequest, parseGeminiResponse } from "@/lib/llm/gemini";
+import { buildPreservationInstruction } from "@/lib/llm/gemini";
 
 describe("buildGeminiRequest", () => {
   it("sem referência: parte de texto com aspect ratio embutido", () => {
@@ -39,5 +40,31 @@ describe("parseGeminiResponse", () => {
 
   it("resposta vazia -> erro", () => {
     expect(parseGeminiResponse({}).ok).toBe(false);
+  });
+});
+
+describe("buildPreservationInstruction", () => {
+  it("sem ajustes nem detalhes contém as diretivas de preservação", () => {
+    const out = buildPreservationInstruction();
+    expect(out).toContain("DESTE MESMO ambiente");
+    expect(out).toContain("NÃO troque materiais");
+    expect(out).not.toContain("Ajustes solicitados");
+    expect(out).not.toContain("Detalhes:");
+  });
+
+  it("inclui os ajustes quando fornecidos", () => {
+    const out = buildPreservationInstruction("manter paredes brancas");
+    expect(out).toContain("Ajustes solicitados: manter paredes brancas.");
+  });
+
+  it("inclui os detalhes quando fornecidos", () => {
+    const out = buildPreservationInstruction(undefined, "piso de madeira");
+    expect(out).toContain("Detalhes: piso de madeira.");
+  });
+
+  it("ignora strings vazias", () => {
+    const out = buildPreservationInstruction("   ", "");
+    expect(out).not.toContain("Ajustes solicitados");
+    expect(out).not.toContain("Detalhes:");
   });
 });
