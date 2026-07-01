@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import { SERVICOS, type PrecificacaoInput, type PrecificacaoResult } from "./types";
 
 const CUSTO = getModule("precificacao")!.tokens;
@@ -70,9 +71,13 @@ export function PrecificacaoModule() {
         <p className="text-[var(--text-muted)]">Estimativa de valores com referências de mercado. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Calcular precificação" — a estimativa aparecerá aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Área (m²)">
               <input className={inputClass} value={input.area} onChange={set("area")} required />
             </Field>
@@ -85,7 +90,7 @@ export function PrecificacaoModule() {
           <Field label="Tipo de projeto">
             <input className={inputClass} value={input.tipoProjeto} onChange={set("tipoProjeto")} required />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Cidade / região">
               <input className={inputClass} value={input.regiao} onChange={set("regiao")} />
             </Field>
@@ -95,7 +100,7 @@ export function PrecificacaoModule() {
           </div>
           <fieldset>
             <legend className="text-sm text-[var(--text-muted)] mb-2">Serviços incluídos</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {SERVICOS.map((s) => (
                 <label key={s} className="flex items-center gap-2 text-sm">
                   <input
@@ -109,7 +114,7 @@ export function PrecificacaoModule() {
               ))}
             </div>
           </fieldset>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {loading ? "Calculando…" : "Calcular precificação"}
           </Button>
         </form>
@@ -117,7 +122,7 @@ export function PrecificacaoModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 

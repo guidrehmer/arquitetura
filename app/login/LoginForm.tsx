@@ -42,8 +42,8 @@ export function LoginForm() {
             <input className={inputClass} type="password" value={password}
               onChange={(e) => setPassword(e.target.value)} required />
           </Field>
-          {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
-          <Button type="submit" disabled={loading} className="w-full">
+          {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+          <Button type="submit" disabled={loading} aria-live="polite" className="w-full">
             {loading ? "Entrando…" : "Entrar"}
           </Button>
         </form>

@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { BriefingInput, BriefingResult } from "./types";
 
 const CUSTO = getModule("briefing")!.tokens;
@@ -61,6 +62,10 @@ export function BriefingModule() {
         <p className="text-[var(--text-muted)]">Gere um briefing técnico estruturado. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Gerar briefing" — o documento estruturado aparecerá aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="Cliente">
@@ -69,7 +74,7 @@ export function BriefingModule() {
           <Field label="Tipo de projeto">
             <input className={inputClass} value={input.tipoProjeto} onChange={set("tipoProjeto")} required />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Área (m²)">
               <input className={inputClass} value={input.areaM2} onChange={set("areaM2")} />
             </Field>
@@ -95,7 +100,7 @@ export function BriefingModule() {
           <Field label="Orçamento">
             <input className={inputClass} value={input.orcamento} onChange={set("orcamento")} />
           </Field>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {loading ? "Gerando…" : "Gerar briefing"}
           </Button>
         </form>
@@ -103,7 +108,7 @@ export function BriefingModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 

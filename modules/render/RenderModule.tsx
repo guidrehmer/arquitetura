@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { AspectRatio } from "@/lib/llm/gemini";
 import type { RenderInput, RenderResult } from "./types";
 
@@ -117,6 +118,10 @@ export function RenderModule() {
         <p className="text-[var(--text-muted)]">Gera o prompt e a imagem do render. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Gerar render" — a imagem e o prompt aparecerão aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="Tipo de ambiente">
@@ -128,7 +133,7 @@ export function RenderModule() {
           <Field label="Iluminação">
             <input className={inputClass} value={input.iluminacao} onChange={set("iluminacao")} />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Formato do prompt">
               <select className={inputClass} value={input.formato} onChange={set("formato")}>
                 <option>ChatGPT</option><option>Midjourney</option>
@@ -161,7 +166,7 @@ export function RenderModule() {
                 placeholder="Ex.: manter paredes de tijolo branco; só deixar a madeira mais realista" />
             </Field>
           )}
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {stage === "prompt" ? "Gerando prompt…" : stage === "imagem" ? "Renderizando imagem…" : "Gerar render"}
           </Button>
           {refImage && (
@@ -174,7 +179,7 @@ export function RenderModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 

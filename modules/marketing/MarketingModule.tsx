@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { MarketingInput, MarketingResult } from "./types";
 
 const CUSTO = getModule("marketing")!.tokens;
@@ -62,9 +63,13 @@ export function MarketingModule() {
         <p className="text-[var(--text-muted)]">Legendas, stories e hashtags. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Gerar conteúdo" — legendas, stories e hashtags aparecerão aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Tipo de conteúdo">
               <input className={inputClass} value={input.tipoConteudo} onChange={set("tipoConteudo")} required />
             </Field>
@@ -78,7 +83,7 @@ export function MarketingModule() {
           <Field label="Descrição do projeto">
             <textarea className={inputClass} rows={3} value={input.descricao} onChange={set("descricao")} required />
           </Field>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Tom de comunicação">
               <input className={inputClass} value={input.tom} onChange={set("tom")} />
             </Field>
@@ -86,7 +91,7 @@ export function MarketingModule() {
               <input className={inputClass} value={input.nicho} onChange={set("nicho")} />
             </Field>
           </div>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {loading ? "Gerando…" : "Gerar conteúdo"}
           </Button>
         </form>
@@ -94,7 +99,7 @@ export function MarketingModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 

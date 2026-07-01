@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Swatch } from "@/components/ui/Swatch";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { MoodboardInput, MoodboardResult } from "./types";
 
 const CUSTO = getModule("moodboard")!.tokens;
@@ -69,9 +70,13 @@ export function MoodboardModule() {
         <p className="text-[var(--text-muted)]">Paleta de 6 cores, conceito e referências. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Gerar moodboard" — a paleta e o conceito aparecerão aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Estilo principal">
               <input className={inputClass} value={input.estilo} onChange={set("estilo")} required />
             </Field>
@@ -88,7 +93,7 @@ export function MoodboardModule() {
           <Field label="Restrições">
             <textarea className={inputClass} rows={2} value={input.restricoes} onChange={set("restricoes")} />
           </Field>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {loading ? "Gerando…" : "Gerar moodboard"}
           </Button>
         </form>
@@ -96,7 +101,7 @@ export function MoodboardModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 

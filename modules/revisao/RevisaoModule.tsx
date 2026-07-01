@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyHint } from "@/components/ui/EmptyHint";
 import { FOCOS, type RevisaoInput, type RevisaoResult } from "./types";
 
 const CUSTO = getModule("revisao")!.tokens;
@@ -72,9 +73,13 @@ export function RevisaoModule() {
         <p className="text-[var(--text-muted)]">Marcenaria & marmoraria. Custo: {CUSTO} tokens.</p>
       </header>
 
+      {!result && (
+        <EmptyHint>Preencha os campos e clique em "Revisar" — o parecer técnico aparecerá aqui.</EmptyHint>
+      )}
+
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Tipo de revisão">
               <select className={inputClass} value={input.tipoRevisao} onChange={set("tipoRevisao")}>
                 <option>Marcenaria</option><option>Marmoraria</option>
@@ -89,7 +94,7 @@ export function RevisaoModule() {
           </Field>
           <fieldset>
             <legend className="text-sm text-[var(--text-muted)] mb-2">Foco da revisão</legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {FOCOS.map((f) => (
                 <label key={f} className="flex items-center gap-2 text-sm">
                   <input
@@ -103,7 +108,7 @@ export function RevisaoModule() {
               ))}
             </div>
           </fieldset>
-          <Button type="submit" disabled={loading}>
+          <Button type="submit" disabled={loading} aria-live="polite">
             {loading ? "Revisando…" : "Revisar"}
           </Button>
         </form>
@@ -111,7 +116,7 @@ export function RevisaoModule() {
 
       {error && (
         <Card className="border-[var(--danger)]">
-          <p className="text-[var(--danger)]">{error}</p>
+          <p role="alert" className="text-[var(--danger)]">{error}</p>
         </Card>
       )}
 
