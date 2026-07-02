@@ -35,11 +35,11 @@ export function LoginForm() {
         <h1 className="font-display text-2xl text-[var(--accent)]">Atelier IA</h1>
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="E-mail">
-            <input className={inputClass} type="email" value={email}
+            <input className={inputClass} type="email" autoComplete="username" value={email}
               onChange={(e) => setEmail(e.target.value)} required />
           </Field>
           <Field label="Senha">
-            <input className={inputClass} type="password" value={password}
+            <input className={inputClass} type="password" autoComplete="current-password" value={password}
               onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}

@@ -53,11 +53,11 @@ export function AdminPanel({ initialUsers }: { initialUsers: UserRow[] }) {
         <form onSubmit={addUser} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="E-mail">
-              <input className={inputClass} type="email" value={email}
+              <input className={inputClass} type="email" autoComplete="off" value={email}
                 onChange={(e) => setEmail(e.target.value)} required />
             </Field>
             <Field label="Senha (mín. 8)">
-              <input className={inputClass} type="password" value={password}
+              <input className={inputClass} type="password" autoComplete="new-password" value={password}
                 onChange={(e) => setPassword(e.target.value)} required />
             </Field>
           </div>
