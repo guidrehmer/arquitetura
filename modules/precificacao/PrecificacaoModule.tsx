@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generate } from "@/lib/llm/client";
 import { parseBlocks } from "@/lib/parse/blocks";
+import { toList } from "@/lib/parse/list";
 import { useApp } from "@/lib/store";
 import { getModule } from "@/lib/modules";
 import { Card } from "@/components/ui/Card";
@@ -12,7 +13,8 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import { SERVICOS, type PrecificacaoInput, type PrecificacaoResult } from "./types";
 
-const CUSTO = getModule("precificacao")!.tokens;
+const CUSTO = getModule("precificacao").tokens;
+const TAGS = ["TABELA", "TOTAL", "JUSTIFICATIVA", "PAGAMENTO"] as const;
 
 export function PrecificacaoModule() {
   const charge = useApp((s) => s.charge);
@@ -44,18 +46,17 @@ export function PrecificacaoModule() {
     }
     setLoading(true);
     try {
-      const text = await generate("precificacao", input);
+      const { text } = await generate("precificacao", input);
       if (!charge(CUSTO)) {
         setError("Saldo de tokens insuficiente.");
         return;
       }
-      const blocks = parseBlocks(text);
+      const blocks = parseBlocks(text, TAGS);
       setResult({
         tabela: blocks.TABELA ?? text,
         total: blocks.TOTAL ?? "",
         justificativa: blocks.JUSTIFICATIVA ?? "",
-        pagamento: (blocks.PAGAMENTO ?? "")
-          .split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean),
+        pagamento: toList(blocks.PAGAMENTO),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado.");

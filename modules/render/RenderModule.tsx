@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generate } from "@/lib/llm/client";
 import { parseBlocks } from "@/lib/parse/blocks";
+import { toList } from "@/lib/parse/list";
 import { buildPreservationInstruction } from "@/lib/llm/gemini";
 import { useApp } from "@/lib/store";
 import { getModule } from "@/lib/modules";
@@ -14,7 +15,8 @@ import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { AspectRatio } from "@/lib/llm/gemini";
 import type { RenderInput, RenderResult } from "./types";
 
-const CUSTO = getModule("render")!.tokens;
+const CUSTO = getModule("render").tokens;
+const TAGS = ["PROMPT", "VARIACOES"] as const;
 const MAX_REF_BYTES = 5 * 1024 * 1024;
 
 function fileToBase64(file: File): Promise<{ data: string; mime: string }> {
@@ -77,12 +79,11 @@ export function RenderModule() {
         displayPrompt = promptImagem;
       } else {
         setStage("prompt");
-        const text = await generate("render", input);
-        const blocks = parseBlocks(text);
+        const { text } = await generate("render", input);
+        const blocks = parseBlocks(text, TAGS);
         displayPrompt = blocks.PROMPT ?? text;
         promptImagem = displayPrompt;
-        variacoes = (blocks.VARIACOES ?? "")
-          .split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean);
+        variacoes = toList(blocks.VARIACOES);
       }
 
       setStage("imagem");

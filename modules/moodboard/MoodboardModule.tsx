@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generate } from "@/lib/llm/client";
 import { parseBlocks } from "@/lib/parse/blocks";
+import { toList } from "@/lib/parse/list";
 import { parsePalette } from "@/lib/parse/palette";
 import { useApp } from "@/lib/store";
 import { getModule } from "@/lib/modules";
@@ -14,11 +15,9 @@ import { Swatch } from "@/components/ui/Swatch";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { MoodboardInput, MoodboardResult } from "./types";
 
-const CUSTO = getModule("moodboard")!.tokens;
+const CUSTO = getModule("moodboard").tokens;
+const TAGS = ["PALETA", "CONCEITO", "MATERIAIS", "REFERENCIAS", "TEXTURAS", "PROMPT"] as const;
 
-function toList(raw: string | undefined): string[] {
-  return (raw ?? "").split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean);
-}
 
 export function MoodboardModule() {
   const charge = useApp((s) => s.charge);
@@ -42,12 +41,12 @@ export function MoodboardModule() {
     }
     setLoading(true);
     try {
-      const text = await generate("moodboard", input);
+      const { text } = await generate("moodboard", input);
       if (!charge(CUSTO)) {
         setError("Saldo de tokens insuficiente.");
         return;
       }
-      const blocks = parseBlocks(text);
+      const blocks = parseBlocks(text, TAGS);
       setResult({
         paleta: parsePalette(blocks.PALETA ?? ""),
         conceito: blocks.CONCEITO ?? "",

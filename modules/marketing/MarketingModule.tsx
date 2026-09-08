@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generate } from "@/lib/llm/client";
 import { parseBlocks } from "@/lib/parse/blocks";
+import { toList } from "@/lib/parse/list";
 import { useApp } from "@/lib/store";
 import { getModule } from "@/lib/modules";
 import { Card } from "@/components/ui/Card";
@@ -12,7 +13,8 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { MarketingInput, MarketingResult } from "./types";
 
-const CUSTO = getModule("marketing")!.tokens;
+const CUSTO = getModule("marketing").tokens;
+const TAGS = ["LEGENDA", "LEGENDA_B", "STORIES", "HASHTAGS", "DICA_IMAGEM"] as const;
 
 export function MarketingModule() {
   const charge = useApp((s) => s.charge);
@@ -36,16 +38,16 @@ export function MarketingModule() {
     }
     setLoading(true);
     try {
-      const text = await generate("marketing", input);
+      const { text } = await generate("marketing", input);
       if (!charge(CUSTO)) {
         setError("Saldo de tokens insuficiente.");
         return;
       }
-      const blocks = parseBlocks(text);
+      const blocks = parseBlocks(text, TAGS);
       setResult({
         legenda: blocks.LEGENDA ?? text,
         legendaB: blocks.LEGENDA_B ?? "",
-        stories: (blocks.STORIES ?? "").split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean),
+        stories: toList(blocks.STORIES),
         hashtags: blocks.HASHTAGS ?? "",
         dicaImagem: blocks.DICA_IMAGEM ?? "",
       });

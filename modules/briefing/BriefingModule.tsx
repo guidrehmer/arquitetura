@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { generate } from "@/lib/llm/client";
 import { parseBlocks } from "@/lib/parse/blocks";
+import { toList } from "@/lib/parse/list";
 import { useApp } from "@/lib/store";
 import { getModule } from "@/lib/modules";
 import { Card } from "@/components/ui/Card";
@@ -12,7 +13,8 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyHint } from "@/components/ui/EmptyHint";
 import type { BriefingInput, BriefingResult } from "./types";
 
-const CUSTO = getModule("briefing")!.tokens;
+const CUSTO = getModule("briefing").tokens;
+const TAGS = ["BRIEFING", "PERGUNTAS"] as const;
 
 export function BriefingModule() {
   const charge = useApp((s) => s.charge);
@@ -37,16 +39,15 @@ export function BriefingModule() {
     }
     setLoading(true);
     try {
-      const text = await generate("briefing", input);
+      const { text } = await generate("briefing", input);
       if (!charge(CUSTO)) {
         setError("Saldo de tokens insuficiente.");
         return;
       }
-      const blocks = parseBlocks(text);
+      const blocks = parseBlocks(text, TAGS);
       setResult({
         briefing: blocks.BRIEFING ?? text,
-        perguntas: (blocks.PERGUNTAS ?? "")
-          .split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean),
+        perguntas: toList(blocks.PERGUNTAS),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado.");
