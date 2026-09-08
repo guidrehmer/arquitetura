@@ -105,7 +105,7 @@ export function Sidebar() {
         </nav>
         <div className="mt-4 rounded-md border border-[var(--border)] p-3 text-sm">
           <span className="text-[var(--text-muted)]">Saldo</span>
-          <div className="font-display text-lg text-[var(--accent)]">{balance} tokens</div>
+          <div className="font-display text-lg text-[var(--accent)]">{balance ?? "—"} tokens</div>
         </div>
         <div className="mt-4 space-y-1 border-t border-[var(--border)] pt-3 text-sm">
           {isAdmin && (

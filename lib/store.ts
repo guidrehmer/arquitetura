@@ -1,24 +1,25 @@
 // lib/store.ts
+// Saldo de tokens do usuário. A fonte de verdade é o servidor (profiles.credits):
+// as rotas de API debitam e devolvem `balance`; aqui só espelhamos o valor.
 import { create } from "zustand";
-import { createCredits, localStorageStore } from "@/lib/credits";
-
-const INITIAL_TOKENS = 100;
-const credits = createCredits(localStorageStore(), INITIAL_TOKENS);
 
 type AppState = {
-  balance: number;
-  refreshBalance: () => void;
-  charge: (amount: number) => boolean; // debita; false se insuficiente
+  balance: number | null; // null = ainda não carregado / indisponível
+  setBalance: (n: number) => void;
+  refreshBalance: () => Promise<void>; // GET /api/me; em falha mantém o valor atual
 };
 
 export const useApp = create<AppState>((set) => ({
-  // Estado inicial determinístico p/ evitar mismatch de hidratação SSR;
-  // o saldo real do localStorage é carregado via refreshBalance() no mount.
-  balance: INITIAL_TOKENS,
-  refreshBalance: () => set({ balance: credits.balance() }),
-  charge: (amount) => {
-    const ok = credits.debit(amount);
-    if (ok) set({ balance: credits.balance() });
-    return ok;
+  balance: null,
+  setBalance: (n) => set({ balance: n }),
+  refreshBalance: async () => {
+    try {
+      const res = await fetch("/api/me");
+      if (!res.ok) return;
+      const data = (await res.json()) as { credits?: unknown } | null;
+      if (data && typeof data.credits === "number") set({ balance: data.credits });
+    } catch {
+      // sem rede / storage indisponível: mantém o saldo atual
+    }
   },
 }));
