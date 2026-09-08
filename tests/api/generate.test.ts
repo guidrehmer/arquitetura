@@ -54,6 +54,13 @@ describe("POST /api/generate", () => {
     expect(rpcMock).toHaveBeenCalledWith("consume_credits", { p_module: "render", p_cost: 5 });
   });
 
+  it("estorna e responde 502 quando o modelo não devolve texto", async () => {
+    createMock.mockResolvedValue({ content: [{ type: "text", text: "   " }] });
+    const res = await POST(req({ module: "render", input: {} }));
+    expect(res.status).toBe(502);
+    expect(rpcMock).toHaveBeenCalledWith("refund_credits", { p_cost: 5 });
+  });
+
   it("cobra o custo do módulo para módulos de texto", async () => {
     createMock.mockResolvedValue({ content: [{ type: "text", text: "ok" }] });
     const res = await POST(req({ module: "briefing", input: {} }));

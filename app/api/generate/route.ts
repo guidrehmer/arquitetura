@@ -69,6 +69,12 @@ export async function POST(req: Request) {
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
       .join("");
+    if (!text.trim()) {
+      // Resposta sem texto (ex.: só blocos não-textuais ou recusa): não cobrar.
+      console.error("[generate]", "EmptyResponse", `module=${slug}`);
+      await refundCredits(supabase, cost);
+      return Response.json({ error: "Falha ao gerar. Tente novamente." }, { status: 502 });
+    }
     return Response.json({ text, balance: consumed.balance });
   } catch (err) {
     // Nunca logar body.input (pode conter dados do cliente do arquiteto).

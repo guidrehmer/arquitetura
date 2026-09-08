@@ -106,7 +106,13 @@ export function RenderModule() {
       e.target.value = "";
       return;
     }
-    setRefImage(await fileToBase64(file));
+    try {
+      setRefImage(await fileToBase64(file));
+    } catch {
+      setRefError("Não foi possível ler a imagem. Tente outro arquivo.");
+      setRefImage(null);
+      e.target.value = "";
+    }
   }
 
   async function onSubmit(e: React.FormEvent) {
