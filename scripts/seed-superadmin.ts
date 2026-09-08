@@ -23,7 +23,7 @@ async function main() {
   let userId = data?.user?.id;
   if (error) {
     if (!error.message.toLowerCase().includes("already")) throw error;
-    const { data: list } = await admin.auth.admin.listUsers();
+    const { data: list } = await admin.auth.admin.listUsers({ perPage: 1000 });
     userId = list.users.find((u) => u.email === email)?.id;
   }
   if (!userId) throw new Error("Não foi possível determinar o id do superadmin.");
