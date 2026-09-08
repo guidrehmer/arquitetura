@@ -18,6 +18,13 @@ export function Sidebar() {
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [open, setOpen] = useState(false);
+  // Fecha o menu mobile ao trocar de rota (ajuste de estado durante o render,
+  // em vez de setState dentro de useEffect — ver react-hooks/set-state-in-effect).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
@@ -27,7 +34,6 @@ export function Sidebar() {
       setIsAdmin(Boolean(data?.is_admin));
     });
   }, []);
-  useEffect(() => { setOpen(false); }, [pathname]);
 
   async function logout() {
     const supabase = createClient();

@@ -119,7 +119,7 @@ export function RenderModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Gerar render" — a imagem e o prompt aparecerão aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Gerar render&quot; — a imagem e o prompt aparecerão aqui.</EmptyHint>
       )}
 
       <Card>

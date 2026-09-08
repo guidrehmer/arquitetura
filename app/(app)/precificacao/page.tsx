@@ -1,4 +1,4 @@
-// app/precificacao/page.tsx
+// app/(app)/precificacao/page.tsx
 import { PrecificacaoModule } from "@/modules/precificacao/PrecificacaoModule";
 
 export default function PrecificacaoPage() {

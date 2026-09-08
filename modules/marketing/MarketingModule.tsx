@@ -64,7 +64,7 @@ export function MarketingModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Gerar conteúdo" — legendas, stories e hashtags aparecerão aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Gerar conteúdo&quot; — legendas, stories e hashtags aparecerão aqui.</EmptyHint>
       )}
 
       <Card>

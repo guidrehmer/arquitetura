@@ -71,7 +71,7 @@ export function MoodboardModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Gerar moodboard" — a paleta e o conceito aparecerão aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Gerar moodboard&quot; — a paleta e o conceito aparecerão aqui.</EmptyHint>
       )}
 
       <Card>

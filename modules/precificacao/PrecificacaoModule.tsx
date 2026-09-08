@@ -72,7 +72,7 @@ export function PrecificacaoModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Calcular precificação" — a estimativa aparecerá aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Calcular precificação&quot; — a estimativa aparecerá aqui.</EmptyHint>
       )}
 
       <Card>

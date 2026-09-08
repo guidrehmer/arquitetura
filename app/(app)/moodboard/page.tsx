@@ -1,4 +1,4 @@
-// app/moodboard/page.tsx
+// app/(app)/moodboard/page.tsx
 import { MoodboardModule } from "@/modules/moodboard/MoodboardModule";
 
 export default function MoodboardPage() {

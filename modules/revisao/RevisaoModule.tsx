@@ -74,7 +74,7 @@ export function RevisaoModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Revisar" — o parecer técnico aparecerá aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Revisar&quot; — o parecer técnico aparecerá aqui.</EmptyHint>
       )}
 
       <Card>

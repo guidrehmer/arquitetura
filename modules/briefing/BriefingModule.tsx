@@ -63,7 +63,7 @@ export function BriefingModule() {
       </header>
 
       {!result && (
-        <EmptyHint>Preencha os campos e clique em "Gerar briefing" — o documento estruturado aparecerá aqui.</EmptyHint>
+        <EmptyHint>Preencha os campos e clique em &quot;Gerar briefing&quot; — o documento estruturado aparecerá aqui.</EmptyHint>
       )}
 
       <Card>
