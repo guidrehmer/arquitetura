@@ -9,7 +9,7 @@ import { parseBlocks } from "@/lib/parse/blocks";
 import { toList } from "@/lib/parse/list";
 import { buildPreservationInstruction } from "@/lib/llm/gemini";
 import { useApp } from "@/lib/store";
-import { readSession, writeSession } from "@/lib/session";
+import { useSessionValue, writeSession } from "@/lib/session";
 import { useFormState } from "@/hooks/useFormState";
 import { ModuleShell } from "@/components/ModuleShell";
 import { Button } from "@/components/ui/Button";
@@ -79,8 +79,11 @@ export function RenderModule() {
   const [refError, setRefError] = useState<string | null>(null);
   const [stage, setStage] = useState<"idle" | "prompt" | "imagem">("idle");
   const [error, setError] = useState<string | null>(null);
-  // Restaura prompt/variações da sessão (lazy initializer); a imagem não é persistida.
-  const [result, setResult] = useState<RenderResult | null>(() => readSession<PersistedRender>(SESSION_KEY));
+  // Prompt/variações vêm do store de sessão (null no servidor e na hidratação, restaurados
+  // do sessionStorage em seguida); a imagem não é persistida e vive só em memória.
+  const persisted = useSessionValue<PersistedRender>(SESSION_KEY);
+  const [imagem, setImagem] = useState<string | null>(null);
+  const result: RenderResult | null = persisted ? { ...persisted, ...(imagem ? { imagem } : {}) } : null;
 
   const loading = stage !== "idle";
 
@@ -89,7 +92,7 @@ export function RenderModule() {
   }
 
   function showPrompt(prompt: string, variacoes: string[]) {
-    setResult({ prompt, variacoes });
+    setImagem(null);
     writeSession(SESSION_KEY, { prompt, variacoes } satisfies PersistedRender);
   }
 
@@ -146,8 +149,7 @@ export function RenderModule() {
         setError("Resposta inválida do servidor.");
         return;
       }
-      const imagem = `data:${data.mimeType};base64,${data.image}`;
-      setResult((prev) => ({ ...(prev ?? { prompt, variacoes: [] }), imagem }));
+      setImagem(`data:${data.mimeType};base64,${data.image}`);
       setBalance(data.balance);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro inesperado.");

@@ -61,6 +61,13 @@ describe("POST /api/generate", () => {
     expect(rpcMock).toHaveBeenCalledWith("consume_credits", { p_module: "briefing", p_cost: 8 });
   });
 
+  it("retorna 400 quando o corpo JSON é null (não um objeto)", async () => {
+    const res = await POST(req(null));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Corpo inválido.");
+    expect(rpcMock).not.toHaveBeenCalled();
+  });
+
   it("retorna 400 para módulo desconhecido sem debitar", async () => {
     const res = await POST(req({ module: "inexistente", input: {} }));
     expect(res.status).toBe(400);

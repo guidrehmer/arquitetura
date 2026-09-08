@@ -110,20 +110,23 @@ Headers de segurança (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referr
 app/
   (app)/            # área autenticada: layout com Sidebar + páginas dos módulos e /admin
   api/
-    generate/       # POST → Claude (texto) — exige sessão
-    render-image/   # POST → Gemini (imagem) — exige sessão
+    generate/       # POST → Claude (texto) — exige sessão; debita créditos
+    render-image/   # POST → Gemini (imagem) — exige sessão; debita créditos
+    me/             # GET → saldo do usuário logado
     admin/users/    # gestão de usuários (admin)
   login/            # tela de login
-components/         # Sidebar e componentes de UI (Button, Card, Field, CopyButton…)
+components/         # Sidebar, ModuleShell e componentes de UI (Button, Card, Field, CopyButton…)
+hooks/              # useGeneration (ciclo de geração) e useFormState
 lib/
   auth/             # guards de sessão/admin e validações
+  credits/server.ts # débito/estorno de créditos via RPC (servidor)
   llm/              # clientes Claude e Gemini
-  parse/            # parsers das respostas (blocos, paleta)
+  parse/            # parsers das respostas (blocos, listas, paleta)
   prompts/          # system prompts por módulo
   supabase/         # clientes browser/server/admin
-  credits.ts        # lógica de saldo/débito
   modules.ts        # catálogo de módulos e custos
-  store.ts          # estado global (Zustand)
+  session.ts        # persistência do último resultado em sessionStorage
+  store.ts          # saldo espelhado do servidor (Zustand)
 modules/            # um diretório por módulo (UI + types)
 proxy.ts            # proteção de rotas (equivalente ao antigo middleware)
 scripts/            # seed do superadmin

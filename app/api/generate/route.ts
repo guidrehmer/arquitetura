@@ -17,10 +17,9 @@ export async function POST(req: Request) {
     return Response.json({ error: "Não autenticado." }, { status: 401 });
   }
 
-  let body: { module?: unknown; input?: unknown };
-  try {
-    body = await req.json();
-  } catch {
+  // Corpo precisa ser um objeto JSON (um `null` literal passava e quebrava em body.module).
+  const body = (await req.json().catch(() => null)) as { module?: unknown; input?: unknown } | null;
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return Response.json({ error: "Corpo inválido." }, { status: 400 });
   }
 
@@ -49,9 +48,9 @@ export async function POST(req: Request) {
 
   // Débito atômico (saldo + rate limit) antes de chamar o provedor.
   const cost = generateCost(slug);
-  const charge = await consumeCredits(supabase, slug, cost);
-  if (!charge.ok) {
-    return Response.json({ error: charge.error }, { status: charge.status });
+  const consumed = await consumeCredits(supabase, slug, cost);
+  if (!consumed.ok) {
+    return Response.json({ error: consumed.error }, { status: consumed.status });
   }
 
   try {
@@ -70,7 +69,7 @@ export async function POST(req: Request) {
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
       .map((b) => b.text)
       .join("");
-    return Response.json({ text, balance: charge.balance });
+    return Response.json({ text, balance: consumed.balance });
   } catch (err) {
     // Nunca logar body.input (pode conter dados do cliente do arquiteto).
     const e = err as { name?: string; message?: string } | undefined;

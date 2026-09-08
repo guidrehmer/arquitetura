@@ -47,6 +47,13 @@ describe("POST /api/render-image", () => {
     expect(rpcMock).not.toHaveBeenCalled();
   });
 
+  it("400 quando o corpo JSON é null (não um objeto)", async () => {
+    const res = await POST(req(null));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Corpo inválido.");
+    expect(rpcMock).not.toHaveBeenCalled();
+  });
+
   it("400 sem prompt", async () => {
     const res = await POST(req({ aspectRatio: "16:9" }));
     expect(res.status).toBe(400);

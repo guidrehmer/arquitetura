@@ -70,6 +70,12 @@ describe("POST /api/admin/users", () => {
     expect(createUser).not.toHaveBeenCalled();
   });
 
+  it("400 quando o corpo JSON é null (não um objeto)", async () => {
+    const res = await POST(post(null));
+    expect(res.status).toBe(400);
+    expect(createUser).not.toHaveBeenCalled();
+  });
+
   it("400 e-mail inválido", async () => {
     const res = await POST(post({ email: "nope", password: "12345678" }));
     expect(res.status).toBe(400);
@@ -103,6 +109,12 @@ describe("POST /api/admin/users", () => {
 });
 
 describe("DELETE /api/admin/users", () => {
+  it("400 quando o corpo JSON é null (não um objeto)", async () => {
+    const res = await DELETE(del(null));
+    expect(res.status).toBe(400);
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
   it("400 id inválido", async () => {
     const res = await DELETE(del({ id: "not-a-uuid" }));
     expect(res.status).toBe(400);

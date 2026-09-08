@@ -22,7 +22,11 @@ export async function POST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "Não autenticado." }, { status: 401 });
 
-  const body = await req.json().catch(() => ({}));
+  // Corpo precisa ser um objeto JSON (um `null` literal passava e quebrava em body.prompt).
+  const body = await req.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return Response.json({ error: "Corpo inválido." }, { status: 400 });
+  }
   const prompt: string = typeof body.prompt === "string" ? body.prompt : "";
   if (!prompt.trim()) return Response.json({ error: "Prompt ausente." }, { status: 400 });
   if (prompt.length > MAX_PROMPT_CHARS) {
@@ -58,9 +62,9 @@ export async function POST(req: Request) {
   }
 
   // Débito atômico (saldo + rate limit) antes de chamar o provedor.
-  const charge = await consumeCredits(supabase, "render", RENDER_IMAGE_COST);
-  if (!charge.ok) {
-    return Response.json({ error: charge.error }, { status: charge.status });
+  const consumed = await consumeCredits(supabase, "render", RENDER_IMAGE_COST);
+  if (!consumed.ok) {
+    return Response.json({ error: consumed.error }, { status: consumed.status });
   }
 
   const requestBody = buildGeminiRequest({ prompt, aspectRatio, referenceImage, referenceMime });
@@ -100,5 +104,5 @@ export async function POST(req: Request) {
     await refundCredits(supabase, RENDER_IMAGE_COST);
     return Response.json({ error: parsed.error }, { status: 502 });
   }
-  return Response.json({ image: parsed.image, mimeType: parsed.mimeType, balance: charge.balance });
+  return Response.json({ image: parsed.image, mimeType: parsed.mimeType, balance: consumed.balance });
 }
