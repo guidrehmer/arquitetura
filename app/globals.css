@@ -4,7 +4,7 @@
   --bg: #14110f;          /* grafite escuro */
   --surface: #1d1916;
   --surface-2: #2a2420;
-  --border: #3a322c;
+  --border: #7c6e5d;   /* >=3:1 vs bg/surface/surface-2 (WCAG 1.4.11) */
   --text: #ece6df;
   --text-muted: #a89f95;
   --accent: #c8a667;      /* dourado/champanhe */
